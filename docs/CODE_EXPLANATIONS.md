@@ -1,3 +1,18 @@
+Project Overview
+
+Our project is a Custom Memory Allocator written in C. The main purpose of this project is to understand how memory allocation works in an operating system.
+
+Normally, C programs use malloc() to allocate memory and free() to release it. In our project, we created our own functions named my_malloc() and my_free() to perform these tasks.
+
+When a program requests memory, our allocator first checks its linked list to find a suitable free block. If a suitable block is found, it uses that block. If the block is larger than needed, it can split the block into smaller parts. If no suitable free block is available, it requests more memory from the operating system using sbrk().
+
+When memory is released, my_free() marks the block as free. Our coalesce() function can then combine neighboring free blocks into a larger block.
+
+We also use three allocation strategies: First Fit, Best Fit and Worst Fit. These strategies help us choose a suitable free memory block.
+
+Through this project, we are learning how memory blocks are created, allocated, released, split and merged.
+
+
 1. Header Files
 
 We included three header files in our code.
@@ -85,3 +100,39 @@ The coalesce() function joins two neighbouring free blocks into one bigger block
 12. my_malloc()
 
 The my_malloc() function is our version of malloc(). It rounds the size with align8() and looks for a free block with find_free_block(). If it finds one, it splits it if needed and marks it as used. If not, it gets new memory from the operating system using sbrk(). It returns the address of the data, which is just after the header. If the size is 0, it returns NULL.
+
+13. my_free()
+
+The my_free() function is used to release allocated memory. It takes a pointer as an argument. If the pointer is NULL, the function returns without doing anything.
+
+Otherwise, it finds the block header and marks the block as free by setting its free value to 1.
+
+After that, it calls coalesce() to check whether neighboring free blocks can be joined together.
+
+14. out()
+
+The out() function is a helper function used to display output.
+
+It uses the write() system call to send text to the standard output. The number 1 represents standard output.
+
+We use this function to display the memory map and statistics without directly using printf().
+
+15. dump_map()
+
+The dump_map() function displays the current memory map of our allocator.
+
+It goes through the linked list and shows each block's number, address, size in bytes and status.
+
+The status tells us whether a block is FREE or USED. We use snprintf() to prepare the output and out() to display it.
+
+This function helps us understand how memory blocks change during allocation and deallocation.
+
+16. dump_stats()
+
+The dump_stats() function displays information about the free memory blocks.
+
+It calculates the total number of free blocks, the total free memory and the size of the largest free block.
+
+It checks every block in the linked list and updates these values when it finds a free block.
+
+This function helps us understand how much unused memory is available in our allocator.
